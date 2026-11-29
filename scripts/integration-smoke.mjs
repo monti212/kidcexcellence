@@ -1051,6 +1051,51 @@ describe("Kidcellence platform APIs", () => {
     const uploadPayload = await json(upload);
     assert.equal(uploadPayload.upload.fileName, "operating.pdf");
 
+    // Phones and cloud pickers sometimes send PDFs without a content type.
+    const untypedForm = new FormData();
+    untypedForm.set("type", "document");
+    untypedForm.set("documentKey", "untyped-check");
+    untypedForm.set("file", new Blob(["untyped pdf"], { type: "application/octet-stream" }), "scan.pdf");
+    const untypedUpload = await request("/api/uploads", {
+      method: "POST",
+      headers: { Cookie: cookie, Origin: baseUrl },
+      body: untypedForm,
+    });
+    assert.equal(untypedUpload.status, 200);
+    const untypedPayload = await json(untypedUpload);
+    assert.equal(untypedPayload.upload.contentType, "application/pdf");
+    const untypedDelete = await request(`/api/uploads/${untypedPayload.upload.id}`, {
+      method: "DELETE",
+      headers: { Cookie: cookie, Origin: baseUrl },
+    });
+    assert.equal(untypedDelete.status, 200);
+
+    const unsupportedForm = new FormData();
+    unsupportedForm.set("type", "document");
+    unsupportedForm.set("file", new Blob(["zip"], { type: "application/zip" }), "docs.zip");
+    const unsupportedUpload = await request("/api/uploads", {
+      method: "POST",
+      headers: { Cookie: cookie, Origin: baseUrl },
+      body: unsupportedForm,
+    });
+    assert.equal(unsupportedUpload.status, 400);
+    assert.match((await json(unsupportedUpload)).error, /Use a PDF, Word document/);
+
+    const oversizeForm = new FormData();
+    oversizeForm.set("type", "document");
+    oversizeForm.set(
+      "file",
+      new Blob([new Uint8Array(4 * 1024 * 1024 + 1)], { type: "application/pdf" }),
+      "big.pdf"
+    );
+    const oversizeUpload = await request("/api/uploads", {
+      method: "POST",
+      headers: { Cookie: cookie, Origin: baseUrl },
+      body: oversizeForm,
+    });
+    assert.equal(oversizeUpload.status, 400);
+    assert.match((await json(oversizeUpload)).error, /limit is 4 MB/);
+
     const prospectusForm = new FormData();
     prospectusForm.set("type", "document");
     prospectusForm.set("documentKey", "prospectus");

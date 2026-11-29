@@ -23,6 +23,8 @@ import { routes } from "@/lib/kidcellence/routes";
 import { useLocalStorageState } from "@/lib/use-local-storage-state";
 import { PROVIDER_CATEGORY_OPTIONS } from "@/lib/mock-data";
 import { usePlatformSession } from "@/lib/use-platform-session";
+import { shrinkImageForUpload } from "@/lib/client-image";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL } from "@/lib/upload-limits";
 import {
   VERIFICATION_FEE,
   getVerificationDocuments,
@@ -676,6 +678,15 @@ function ProviderProfileContent() {
       return;
     }
 
+    setUploadMessage(`Uploading ${label}...`);
+    file = await shrinkImageForUpload(file);
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setUploadMessage(
+        `${label} is ${(file.size / (1024 * 1024)).toFixed(1)} MB. The limit is ${MAX_UPLOAD_LABEL}. Please upload a smaller PDF, or a photo of the document instead.`
+      );
+      return;
+    }
+
     const formData = new FormData();
     formData.set("file", file);
     formData.set("type", type);
@@ -690,7 +701,14 @@ function ProviderProfileContent() {
 
     if (!response?.ok) {
       const payload = await response?.json().catch(() => null);
-      setUploadMessage(payload?.error ?? "Could not upload file.");
+      setUploadMessage(
+        payload?.error ??
+          (response?.status === 413
+            ? `${label} is too large. The limit is ${MAX_UPLOAD_LABEL}.`
+            : response
+              ? "Could not upload file. Please try again."
+              : "Could not upload file. Check your internet connection and try again.")
+      );
       return;
     }
 
@@ -1477,7 +1495,7 @@ function ProviderProfileContent() {
                   <Panel
                     id="photos"
                     title="Photo gallery"
-                    description="JPG, PNG or WebP, up to 5MB each."
+                    description="JPG, PNG or WebP. Large photos are resized automatically."
                     action={<span style={{ fontSize: 14, color: "#686973", fontWeight: 600 }}>{galleryUploads.length} uploaded</span>}
                   >
                     {uploadMessage && <Notice>{uploadMessage}</Notice>}

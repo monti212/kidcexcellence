@@ -12,11 +12,10 @@ import {
 import { consumeRateLimit } from "@/lib/rate-limit";
 import { isSameOriginMutation } from "@/lib/request-guard";
 import { withPersistenceErrors } from "@/lib/persistence-errors";
+import { MAX_UPLOAD_BYTES, MAX_UPLOAD_LABEL, resolveUploadContentType } from "@/lib/upload-limits";
 
 export const runtime = "nodejs";
 
-const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
-const MAX_GALLERY_BYTES = 5 * 1024 * 1024;
 const DOCUMENT_TYPES = new Set([
   "application/pdf",
   "application/msword",
@@ -127,12 +126,19 @@ async function handlePOST(request: Request) {
   }
 
   const allowedTypes = type === "gallery" || type === "profile-image" || type === "cover-image" ? GALLERY_TYPES : DOCUMENT_TYPES;
-  const maxBytes = type === "gallery" || type === "profile-image" || type === "cover-image" ? MAX_GALLERY_BYTES : MAX_DOCUMENT_BYTES;
-  if (!allowedTypes.has(file.type)) {
-    return NextResponse.json({ error: "Unsupported file type." }, { status: 400 });
+  const contentType = resolveUploadContentType(file.name, file.type);
+  if (!allowedTypes.has(contentType)) {
+    return NextResponse.json(
+      {
+        error: allowedTypes === GALLERY_TYPES
+          ? "Unsupported file type. Use a JPG, PNG or WebP photo."
+          : "Unsupported file type. Use a PDF, Word document, or a JPG, PNG or WebP photo.",
+      },
+      { status: 400 }
+    );
   }
-  if (file.size > maxBytes) {
-    return NextResponse.json({ error: "File is too large." }, { status: 400 });
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return NextResponse.json({ error: `File is too large. The limit is ${MAX_UPLOAD_LABEL}.` }, { status: 400 });
   }
 
   const id = `upload-${randomUUID()}`;
@@ -150,7 +156,7 @@ async function handlePOST(request: Request) {
       documentKey,
       label,
       fileName,
-      contentType: file.type,
+      contentType,
       size: file.size,
       path: filePath,
       createdAt: new Date().toISOString(),
