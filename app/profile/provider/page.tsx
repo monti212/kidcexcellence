@@ -319,7 +319,7 @@ function ProviderProfileContent() {
   }, []);
 
   const isSchool = ["schools", "nurseries"].includes(category);
-  const isIndividualCare = ["nannies", "helpers", "babysitters"].includes(category);
+  const isIndividualCare = ["nannies", "helpers", "babysitters", "postpartum-nurse-aid"].includes(category);
   const isPediatric = ["pediatric-clinics", "pediatric-therapy", "child-psychologists"].includes(category);
   const isTransport = category === "kiddies-transport";
   const isParty = category === "kiddies-parties";
@@ -973,7 +973,7 @@ function ProviderProfileContent() {
           </Panel>
 
           {/* Listing editor */}
-          <div id="kc-listing-editor" style={{ scrollMarginTop: 96, minWidth: 0 }}>
+          <div id="kc-listing-editor" style={{ scrollMarginTop: 96, minWidth: 0 }} onChangeCapture={markProviderProfileEdited}>
             <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as ProviderProfileTab)}>
               <TabsList className="mb-4 flex h-auto w-full flex-wrap justify-start gap-2 bg-transparent p-0 group-data-horizontal/tabs:h-auto">
                 <TabsTrigger value="basic" className={tabTriggerClass}>Listing details</TabsTrigger>
@@ -1447,6 +1447,7 @@ function ProviderProfileContent() {
               {/* Photos */}
               <TabsContent value="gallery">
                 <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                  {uploadMessage && <Notice>{uploadMessage}</Notice>}
                   <Panel title="Profile picture and cover" description="Your profile picture appears on listing cards; the cover photo heads your public page.">
                     <div style={{ borderRadius: 20, overflow: "hidden", border: "1px solid #d7edf0" }}>
                       <div
@@ -1498,7 +1499,6 @@ function ProviderProfileContent() {
                     description="JPG, PNG or WebP. Large photos are resized automatically."
                     action={<span style={{ fontSize: 14, color: "#686973", fontWeight: 600 }}>{galleryUploads.length} uploaded</span>}
                   >
-                    {uploadMessage && <Notice>{uploadMessage}</Notice>}
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 140px), 1fr))", gap: 14 }}>
                       {galleryUploads.map((upload) => (
                         <div key={upload.id} style={{ aspectRatio: "1", borderRadius: 18, overflow: "hidden", position: "relative", background: "#f4fbfc" }}>

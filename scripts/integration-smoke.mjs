@@ -1350,6 +1350,17 @@ describe("Kidcellence platform APIs", () => {
     });
     assert.equal(adminDashboard.status, 401);
 
+    const badCategory = await request("/api/account/role", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookie,
+        Origin: baseUrl,
+      },
+      body: JSON.stringify({ target: "provider", category: "not-a-category" }),
+    });
+    assert.equal(badCategory.status, 400);
+
     const toProvider = await request("/api/account/role", {
       method: "POST",
       headers: {
@@ -1357,7 +1368,7 @@ describe("Kidcellence platform APIs", () => {
         Cookie: cookie,
         Origin: baseUrl,
       },
-      body: JSON.stringify({ target: "provider" }),
+      body: JSON.stringify({ target: "provider", category: "postpartum-nurse-aid" }),
     });
     assert.equal(toProvider.status, 200);
     const providerCookie = cookieFrom(toProvider);
@@ -1377,6 +1388,8 @@ describe("Kidcellence platform APIs", () => {
     );
     assert.equal(providerProfile.profile.published, false);
     assert.equal(providerProfile.profile.verificationStatus, "not_submitted");
+    // The category chosen while switching must replace the old "schools" fallback.
+    assert.equal(providerProfile.profile.category, "postpartum-nurse-aid");
 
     const searchResults = await json(await request("/api/providers"));
     assert.equal(

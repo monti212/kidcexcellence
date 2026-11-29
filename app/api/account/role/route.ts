@@ -3,6 +3,7 @@ import {
   SESSION_COOKIE_NAME,
   fullAccessEntitlementForUser,
   getSessionFromRequest,
+  isProviderCategory,
   switchActiveRole,
   type UserRole,
 } from "@/lib/platform-store";
@@ -51,10 +52,16 @@ async function handlePOST(request: Request) {
     );
   }
 
+  const category = body?.category;
+  if (category !== undefined && !isProviderCategory(category)) {
+    return NextResponse.json({ error: "Choose a valid provider category." }, { status: 400 });
+  }
+
   try {
     const { user, session } = await switchActiveRole(
       auth.session.userId,
-      target as UserRole
+      target as UserRole,
+      category
     );
     const response = NextResponse.json({
       user,

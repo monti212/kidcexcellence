@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Icon } from "@/components/kidcellence/Icon";
 import { routes } from "@/lib/kidcellence/routes";
+import { PROVIDER_CATEGORY_OPTIONS } from "@/lib/mock-data";
 import {
   notifyPlatformSessionChanged,
   usePlatformSession,
@@ -53,9 +54,14 @@ export default function SettingsPage() {
   const [switching, setSwitching] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [providerCategory, setProviderCategory] = useState("");
 
   const heldRoles = user?.roles ?? (user ? [user.role] : []);
   const isAdmin = user?.role === "admin";
+  // A first switch into provider creates the listing, so ask what kind of
+  // provider this is instead of defaulting to a school.
+  const needsProviderCategory =
+    pendingRole === "provider" && !heldRoles.includes("provider") && !user?.category;
 
   const confirmSwitch = async () => {
     if (!pendingRole) return;
@@ -67,7 +73,9 @@ export default function SettingsPage() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "same-origin",
-      body: JSON.stringify({ target: pendingRole }),
+      body: JSON.stringify(
+        needsProviderCategory ? { target: pendingRole, category: providerCategory } : { target: pendingRole }
+      ),
     }).catch(() => null);
 
     setSwitching(false);
@@ -257,6 +265,21 @@ export default function SettingsPage() {
                 : "Your provider listing and documents are kept, but your listing stops being shown to families while you use your parent account."}
             </DialogDescription>
           </DialogHeader>
+          {needsProviderCategory && (
+            <label style={{ display: "flex", flexDirection: "column", gap: 6, fontSize: 14, fontWeight: 700, color: "#3f3e44" }}>
+              What kind of provider are you?
+              <select
+                className="kc-input"
+                value={providerCategory}
+                onChange={(event) => setProviderCategory(event.target.value)}
+              >
+                <option value="">Choose a category</option>
+                {PROVIDER_CATEGORY_OPTIONS.map((option) => (
+                  <option key={option.id} value={option.id}>{option.name}</option>
+                ))}
+              </select>
+            </label>
+          )}
           <p className="text-sm leading-6 text-[var(--brand-muted)]">
             Nothing is deleted, and you can switch back at any time.
           </p>
@@ -272,7 +295,7 @@ export default function SettingsPage() {
             <Button
               className="rounded-full bg-[var(--brand-teal)] font-extrabold text-white hover:bg-[var(--brand-teal-hover)]"
               onClick={confirmSwitch}
-              disabled={switching}
+              disabled={switching || (needsProviderCategory && !providerCategory)}
             >
               {switching ? "Switching..." : "Switch"}
             </Button>

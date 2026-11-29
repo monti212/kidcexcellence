@@ -13,7 +13,7 @@ import { tmpdir } from "node:os";
 import { promisify } from "node:util";
 import path from "node:path";
 import { getStore } from "@netlify/blobs";
-import { type Conversation, type Message, type Provider } from "@/lib/mock-data";
+import { PROVIDER_CATEGORY_OPTIONS, type Conversation, type Message, type Provider } from "@/lib/mock-data";
 import {
   allProvidersFromStore,
   getCategoryLabel,
@@ -1421,7 +1421,14 @@ export function isAdminEmail(email: string) {
  * Admin is deliberately not switchable: it is granted only by the email
  * allowlist (see isAdminEmail), so a request can never escalate into it.
  */
-export async function switchActiveRole(userId: string, target: UserRole) {
+export function isProviderCategory(category: unknown): category is string {
+  return (
+    typeof category === "string" &&
+    PROVIDER_CATEGORY_OPTIONS.some((option) => option.id === category)
+  );
+}
+
+export async function switchActiveRole(userId: string, target: UserRole, category?: string) {
   const now = new Date().toISOString();
 
   return updateStore((store) => {
@@ -1444,6 +1451,12 @@ export async function switchActiveRole(userId: string, target: UserRole) {
 
     user.roles = [...new Set([...accountRoles(user), target])];
     user.role = target;
+
+    // A parent switching in has no category yet. Record the one they chose so
+    // the starter listing does not fall back to "schools".
+    if (target === "provider" && isProviderCategory(category) && !user.category) {
+      user.category = category;
+    }
 
     if (target === "provider" && !store.providerProfiles[userId]) {
       // Unlike signup, a switched-in listing starts unpublished so a settings
