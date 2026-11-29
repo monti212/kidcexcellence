@@ -745,6 +745,11 @@ function ProviderProfileContent() {
     setUploads((prev) => prev.filter((upload) => upload.id !== uploadId));
   };
 
+  const removePhoto = async (uploadId: string, label: string) => {
+    if (!window.confirm(`Remove your ${label.toLowerCase()}?`)) return;
+    await deleteUpload(uploadId);
+  };
+
   const payVerificationFee = async () => {
     const response = await fetch("/api/verifications/payment", {
       method: "POST",
@@ -1458,9 +1463,16 @@ function ProviderProfileContent() {
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={coverImageUpload.url} alt="Provider cover photo" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                         )}
-                        <div style={{ position: "absolute", right: 12, bottom: 12 }}>
+                        <div style={{ position: "absolute", right: 12, bottom: 12, display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "flex-end" }}>
+                          {coverImageUpload && (
+                            <RemovePhotoButton
+                              label="Remove cover photo"
+                              disabled={loading}
+                              onClick={() => removePhoto(coverImageUpload.id, "Cover photo")}
+                            />
+                          )}
                           <UploadButton
-                            label="Cover photo"
+                            label={coverImageUpload ? "Change cover" : "Cover photo"}
                             ariaLabel="Upload cover photo"
                             variant="outline"
                             accept="image/png,image/jpeg,image/webp"
@@ -1482,13 +1494,22 @@ function ProviderProfileContent() {
                           <strong style={{ fontSize: 17, display: "block", overflowWrap: "anywhere" }}>{displayName || user?.name || "Provider profile"}</strong>
                           <span style={{ fontSize: 14, color: "#686973" }}>{location || user?.location || "Botswana"}</span>
                         </div>
-                        <UploadButton
-                          label="Profile picture"
-                          ariaLabel="Upload profile picture"
-                          accept="image/png,image/jpeg,image/webp"
-                          disabled={loading}
-                          onFile={(file) => uploadFile(file, "profile-image", "Profile picture")}
-                        />
+                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                          {profileImageUpload && (
+                            <RemovePhotoButton
+                              label="Remove profile picture"
+                              disabled={loading}
+                              onClick={() => removePhoto(profileImageUpload.id, "Profile picture")}
+                            />
+                          )}
+                          <UploadButton
+                            label={profileImageUpload ? "Change picture" : "Profile picture"}
+                            ariaLabel="Upload profile picture"
+                            accept="image/png,image/jpeg,image/webp"
+                            disabled={loading}
+                            onFile={(file) => uploadFile(file, "profile-image", "Profile picture")}
+                          />
+                        </div>
                       </div>
                     </div>
                   </Panel>
@@ -1579,5 +1600,20 @@ function ProviderProfileContent() {
         </div>
       </div>
     </div>
+  );
+}
+
+function RemovePhotoButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      style={{ display: "inline-flex", alignItems: "center", gap: 8, minHeight: 44, padding: "10px 16px", borderRadius: 12, border: "1px solid #d7edf0", background: "#ffffff", color: "#3f3e44", fontWeight: 800, fontSize: 14, cursor: disabled ? "not-allowed" : "pointer" }}
+    >
+      <Icon name="x" size={14} color="#3f3e44" strokeWidth={2.4} />
+      Remove
+    </button>
   );
 }
