@@ -1470,7 +1470,7 @@ function ProviderProfileContent() {
                         </div>
                       </div>
                       <div style={{ padding: "0 18px 18px", display: "flex", alignItems: "flex-end", gap: 16, flexWrap: "wrap" }}>
-                        <div style={{ marginTop: -44, width: 96, height: 96, borderRadius: "50%", border: "4px solid #ffffff", background: "#f4fbfc", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(63,62,68,.12)", flex: "0 0 auto" }}>
+                        <div style={{ position: "relative", zIndex: 1, marginTop: -44, width: 96, height: 96, borderRadius: "50%", border: "4px solid #ffffff", background: "#f4fbfc", overflow: "hidden", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 8px 20px rgba(63,62,68,.12)", flex: "0 0 auto" }}>
                           {profileImageUpload ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img src={profileImageUpload.url} alt="Provider profile picture" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
