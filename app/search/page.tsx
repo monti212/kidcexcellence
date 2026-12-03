@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTSWANA_LOCATIONS } from "@/lib/botswana-locations";
 import { Suspense, useEffect, useMemo, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -16,7 +17,8 @@ import { categoryIcon } from "@/lib/kidcellence/provider-display";
 import { routes } from "@/lib/kidcellence/routes";
 import { useLocalStorageState } from "@/lib/use-local-storage-state";
 
-const LOCATIONS = ["All Locations", "Gaborone", "Francistown", "Maun", "Kasane", "Lobatse", "Serowe"];
+// Same list providers and parents pick from when they sign up.
+const LOCATIONS = ["All Locations", ...BOTSWANA_LOCATIONS];
 const CORE_CATEGORIES = getCoreServiceCategories();
 const ADDITIONAL_CATEGORIES = getAdditionalPlatformCategories();
 const ALL_CATEGORIES: Category[] = [...CORE_CATEGORIES, ...ADDITIONAL_CATEGORIES];

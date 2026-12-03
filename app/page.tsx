@@ -1,5 +1,6 @@
 "use client";
 
+import { BOTSWANA_LOCATIONS } from "@/lib/botswana-locations";
 import { useEffect, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,8 +18,8 @@ import {
   type Provider,
 } from "@/lib/mock-data";
 
-// Towns the /search page accepts as a location filter.
-const TOWNS = ["Gaborone", "Francistown", "Maun", "Kasane", "Lobatse", "Serowe"];
+// Same list as sign-up and the /search location filter.
+const TOWNS = BOTSWANA_LOCATIONS;
 
 const POPULAR = [
   { label: "Nannies", category: "nannies" },
